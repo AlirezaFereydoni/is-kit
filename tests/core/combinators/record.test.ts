@@ -161,4 +161,16 @@ describe('recordOf (key/value guards)', () => {
     const u: unknown = { a: 1, b: 2 };
     expect(guard(u)).toBe(true);
   });
+
+  it('rejects an own __proto__ key created by JSON.parse', () => {
+    const guard = recordOf(isString, isString);
+
+    expect(guard(JSON.parse('{"__proto__":"x"}'))).toBe(false);
+  });
+
+  it('accepts an inherited __proto__ accessor on a plain object', () => {
+    const guard = recordOf(isString, isString);
+
+    expect(guard({ a: 'x' })).toBe(true);
+  });
 });

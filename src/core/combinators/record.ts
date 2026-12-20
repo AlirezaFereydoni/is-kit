@@ -34,6 +34,8 @@ export function recordOf<
 ): Predicate<RecordOfResult<GuardedOf<KF>, GuardedOf<VF>>> {
   return define<RecordOfResult<GuardedOf<KF>, GuardedOf<VF>>>(
     (input) =>
-      isPlainObject(input) && hasOwnEntries(input, keyFunction, valueFunction)
+      isPlainObject(input) &&
+      !Object.hasOwn(input, '__proto__') &&
+      hasOwnEntries(input, keyFunction, valueFunction)
   );
 }
