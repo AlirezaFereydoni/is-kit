@@ -289,9 +289,6 @@ const isFallbackPayload = (
 ): value is Record<PropertyKey, unknown> => {
   if (!isPlainObject(value)) return false;
 
-  const prototype = Object.getPrototypeOf(value);
-  if (prototype !== null && prototype !== Object.prototype) return false;
-
   for (const key of Reflect.ownKeys(value)) {
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
     if (!isFallbackDataDescriptor(descriptor)) {

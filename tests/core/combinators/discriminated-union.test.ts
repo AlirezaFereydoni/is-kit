@@ -4,6 +4,7 @@ import {
   typedStruct
 } from '@/core/combinators';
 import { isNumber, isString } from '@/core/primitive';
+import { runInNewContext } from 'node:vm';
 
 describe('discriminatedUnion', () => {
   type Event =
@@ -326,6 +327,31 @@ describe('discriminatedUnion', () => {
     expect(classifyNumericKeyEvent({ 1: 'hover' })).toEqual({
       valid: true,
       value: { 1: 'unknown', message: 'Unknown event.' }
+    });
+  });
+
+  it('accepts a plain fallback payload created in another realm', () => {
+    const crossRealmPayload = runInNewContext('({ message: "unsupported" })');
+    const classifyEvent = discriminatedUnionWithFallback<Event>()(
+      'kind',
+      ['click', 'scroll'],
+      {
+        click: typedStruct<ClickEvent>()({
+          kind: (value): value is 'click' => value === 'click',
+          x: isNumber,
+          y: isNumber
+        }),
+        scroll: typedStruct<ScrollEvent>()({
+          kind: (value): value is 'scroll' => value === 'scroll',
+          delta: isNumber
+        })
+      },
+      { tag: 'unknown', create: () => crossRealmPayload }
+    );
+
+    expect(classifyEvent({ kind: 'hover' })).toEqual({
+      valid: true,
+      value: { kind: 'unknown', message: 'unsupported' }
     });
   });
 
