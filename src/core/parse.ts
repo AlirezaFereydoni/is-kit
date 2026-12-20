@@ -35,8 +35,12 @@ export function safeParse(
   fn: (value: unknown) => boolean,
   value: unknown
 ): ParseResult<unknown> {
-  const valid = fn(value);
-  return valid ? { valid: true, value } : { valid: false };
+  try {
+    return fn(value) ? { valid: true, value } : { valid: false };
+  } catch (thrown) {
+    if (thrown instanceof RangeError) return { valid: false };
+    throw thrown;
+  }
 }
 
 /**

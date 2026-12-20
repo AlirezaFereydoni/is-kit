@@ -1,4 +1,5 @@
-import { isString, struct, toStandardSchema } from '@/index';
+import { arrayOf, isString, lazy, struct, toStandardSchema } from '@/index';
+import type { Predicate } from '@/index';
 
 describe('toStandardSchema', () => {
   it('returns the original value when the guard accepts it', () => {
@@ -10,6 +11,21 @@ describe('toStandardSchema', () => {
     expect(schema['~standard'].vendor).toBe('is-kit');
     expect(result).toEqual({ value });
     expect('value' in result && result.value).toBe(value);
+  });
+
+  it('returns an issue when a recursive guard overflows the call stack', () => {
+    type Tree = { children: Tree[] };
+    const isTree: Predicate<Tree> = lazy(() =>
+      struct({ children: arrayOf(isTree) })
+    );
+    let deepTree: Tree = { children: [] };
+    for (let depth = 0; depth < 20_000; depth += 1) {
+      deepTree = { children: [deepTree] };
+    }
+
+    expect(toStandardSchema(isTree)['~standard'].validate(deepTree)).toEqual({
+      issues: [{ message: 'Invalid value' }]
+    });
   });
 
   it('returns an issue when the guard rejects the input', () => {

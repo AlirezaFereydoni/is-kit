@@ -1,4 +1,5 @@
 import type { Guard } from '@/types/core';
+import { safeParse } from '@/core/parse';
 
 // Keep this structural type compatible with Standard Schema v1 without a dependency.
 type GuardSchema<T> = {
@@ -30,8 +31,12 @@ export function toStandardSchema<T>(guard: Guard<T>): GuardSchema<T> {
     '~standard': {
       version: 1,
       vendor: 'is-kit',
-      validate: (value) =>
-        guard(value) ? { value } : { issues: [{ message: 'Invalid value' }] }
+      validate: (value) => {
+        const parseResult = safeParse(guard, value);
+        return parseResult.valid
+          ? { value: parseResult.value }
+          : { issues: [{ message: 'Invalid value' }] };
+      }
     }
   };
 }

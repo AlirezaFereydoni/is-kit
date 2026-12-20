@@ -4,6 +4,10 @@ import { isObject } from '@/core/object';
 import { constraint } from '@/core/predicate';
 import { isNumber, isSafeInteger, isString } from '@/core/primitive';
 import { typedStruct } from '@/core/combinators/typed-struct';
+import { arrayOf } from '@/core/combinators/array';
+import { struct } from '@/core/combinators/struct';
+import { lazy } from '@/core/lazy';
+import type { Predicate } from '@/types';
 
 const NO_THROW = Symbol('no-throw');
 
@@ -43,6 +47,19 @@ describe('safeParse (with Guard)', () => {
       expect(safeParse(isObject, value)).toEqual({ valid: false });
     }
   );
+
+  it('returns valid=false when a recursive guard overflows the call stack', () => {
+    type Tree = { children: Tree[] };
+    const isTree: Predicate<Tree> = lazy(() =>
+      struct({ children: arrayOf(isTree) })
+    );
+    let deepTree: Tree = { children: [] };
+    for (let depth = 0; depth < 20_000; depth += 1) {
+      deepTree = { children: [deepTree] };
+    }
+
+    expect(safeParse(isTree, deepTree)).toEqual({ valid: false });
+  });
 
   it('propagates an Error thrown by the guard', () => {
     const error = new Error('guard failed');
