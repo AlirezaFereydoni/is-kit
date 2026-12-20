@@ -36,6 +36,9 @@ export const isNaN = /* @__PURE__ */ (() => define<number>(Number.isNaN))();
  * Checks whether a value is an infinite number (±Infinity).
  *
  * Note: A false result can still be a number. See {@link isNumber}.
+ * @deprecated Use the Check
+ * `and(isNumberPrimitive, constraint((n: number) => n === Infinity || n === -Infinity))`
+ * and read successful values with `safeParse`.
  * @returns Predicate narrowing to `number` (Infinity or -Infinity).
  */
 // WHY: Nested `@__PURE__` on `predicateToRefine` is required so esbuild can
@@ -51,6 +54,8 @@ export const isInfiniteNumber = /* @__PURE__ */ and(
  * Checks whether a number is finite.
  *
  * Note: A false result can still be a number. See {@link isNumber}.
+ * @deprecated Use the Check `constraint((n: number) => Number.isFinite(n))`
+ * and read successful values with `safeParse`.
  * @returns Refinement that accepts only finite numbers.
  */
 // WHY: Capture `Number.isFinite` at module init inside a pure IIFE (same as
@@ -78,6 +83,9 @@ export const isNumber = /* @__PURE__ */ and(isNumberPrimitive, isFiniteNumber);
  *
  * Equivalent to `Number.isInteger(value)`.
  * Note: A false result can still be a number. See {@link isNumber}.
+ * @deprecated Use the Check
+ * `and(isNumberPrimitive, constraint((n: number) => Number.isInteger(n)))`
+ * and read successful values with `safeParse`.
  * @returns Predicate narrowing to integer `number`.
  */
 export const isInteger = /* @__PURE__ */ (() =>
@@ -88,6 +96,9 @@ export const isInteger = /* @__PURE__ */ (() =>
  *
  * Equivalent to `Number.isSafeInteger(value)`.
  * Note: A false result can still be a number. See {@link isNumber}.
+ * @deprecated Use the Check
+ * `and(isNumberPrimitive, constraint((n: number) => Number.isSafeInteger(n)))`
+ * and read successful values with `safeParse`.
  * @returns Predicate narrowing to safe-integer `number`.
  */
 export const isSafeInteger = /* @__PURE__ */ (() =>
@@ -97,9 +108,10 @@ export const isSafeInteger = /* @__PURE__ */ (() =>
  * Checks whether a value is a positive finite number (> 0).
  *
  * Uses {@link isNumber} internally to exclude NaN and ±Infinity.
- * Note: A false result can still be a number. See {@link isNumber}. An
- * equivalent Check is
- * `and(isNumberPrimitive, constraint((n: number) => Number.isFinite(n) && n > 0))`.
+ * Note: A false result can still be a number. See {@link isNumber}.
+ * @deprecated Use the Check
+ * `and(isNumberPrimitive, constraint((n: number) => Number.isFinite(n) && n > 0))`
+ * and read successful values with `safeParse`.
  * @returns Predicate narrowing to positive `number`.
  */
 export const isPositive = /* @__PURE__ */ and(
@@ -113,6 +125,9 @@ export const isPositive = /* @__PURE__ */ and(
  * Uses {@link isNumber} internally to exclude NaN and ±Infinity.
  * Note: `-0` is not considered negative (consistent with `< 0`).
  * Note: A false result can still be a number. See {@link isNumber}.
+ * @deprecated Use the Check
+ * `and(isNumberPrimitive, constraint((n: number) => Number.isFinite(n) && n < 0))`
+ * and read successful values with `safeParse`.
  * @returns Predicate narrowing to negative `number`.
  */
 export const isNegative = /* @__PURE__ */ and(
@@ -124,6 +139,9 @@ export const isNegative = /* @__PURE__ */ and(
  * Checks whether a value is a finite number that equals zero (including `-0`).
  *
  * Note: A false result can still be a number. See {@link isNumber}.
+ * @deprecated Use the Check
+ * `and(isNumberPrimitive, constraint((n: number) => n === 0))`
+ * and read successful values with `safeParse`.
  * @returns Predicate narrowing to zero `number`.
  */
 export const isZero = /* @__PURE__ */ and(

@@ -27,13 +27,14 @@ version.
 
 `isNumberPrimitive` covers the full JavaScript number primitive domain, including
 `NaN`, `Infinity`, and `-Infinity`. `isNumber` validates finite numbers and
-rejects all three. Helpers such as `isPositive` add further numeric constraints
-on top of finiteness. A false result from those finite or constrained helpers
-can still leave a number at runtime, and TypeScript may still exclude `number`
-from a `number | string` false branch. Use `isNumberPrimitive` for type
-discrimination. For reusable value constraints without that exclusion, compose a
-`constraint` Check; match existing helper semantics when replacing one
-(for example `Number.isFinite(n) && n > 0` for positive finite numbers).
+rejects all three. A false result from `isNumber` can still leave a number at
+runtime, and TypeScript may still exclude `number` from a `number | string`
+false branch. Use `isNumberPrimitive` for type discrimination. `isFiniteNumber`,
+`isInteger`, `isSafeInteger`, `isPositive`, `isNegative`, `isZero`, and
+`isInfiniteNumber` are deprecated for the same reason. For reusable value
+constraints without that exclusion, compose a `constraint` Check; match the
+deprecated helper's runtime rule when replacing one (for example
+`Number.isFinite(n) && n > 0` for positive finite numbers).
 
 ```ts
 import { isNumber, isNumberPrimitive } from 'is-kit';

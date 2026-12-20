@@ -1,6 +1,5 @@
 import type { Primitive, Predicate } from '@/types';
 import { define } from '@/core/define';
-import { isZero } from '@/core/primitive';
 
 // WHY: For small literal sets, a linear scan with Object.is preserves
 // equality semantics (NaN, +0/-0) without Set overhead; use Set when larger.
@@ -35,7 +34,7 @@ const createSetPredicate = (
   let hasNegativeZero = false;
   const valueSet = new Set<unknown>();
   for (const literalValue of items) {
-    if (isZero(literalValue)) {
+    if (literalValue === 0) {
       if (Object.is(literalValue, -0)) hasNegativeZero = true;
       else hasPositiveZero = true;
     } else {
@@ -44,7 +43,7 @@ const createSetPredicate = (
   }
 
   return define<Primitive>((input) => {
-    if (isZero(input)) {
+    if (input === 0) {
       return Object.is(input, -0) ? hasNegativeZero : hasPositiveZero;
     }
     return valueSet.has(input);

@@ -19,10 +19,12 @@ data transformations, or a schema-first workflow.
   `safeParse` or `safeParseWith`. Apply constraints after shape or collection
   validation since `struct` and `arrayOf` take type predicates.
 - Use `isNumberPrimitive` to distinguish numbers from other types. It accepts
-  `NaN`, `Infinity`, and `-Infinity`. Use `isNumber` for finite-number validation,
-  and further helpers such as `isPositive` only for additional value constraints.
-  A false result from those finite or constrained helpers can still leave a
-  number at runtime, so do not treat the false branch as proof of a non-number.
+  `NaN`, `Infinity`, and `-Infinity`. Use `isNumber` for finite-number validation.
+  A false result from `isNumber` can still leave a number at runtime, so do not
+  treat the false branch as proof of a non-number.
+- Do not use the deprecated `isFiniteNumber`, `isInteger`, `isSafeInteger`,
+  `isPositive`, `isNegative`, `isZero`, or `isInfiniteNumber`. Use the matching
+  `constraint` Check from the primitive API reference instead.
 - Prefer `is-kit` combinators over hand-written boolean composition when
   combining existing guards.
 - Use `or(isA, isB)` instead of `(value) => isA(value) || isB(value)` when the

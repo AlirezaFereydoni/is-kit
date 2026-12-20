@@ -143,7 +143,7 @@ const API_CATALOG = [
     summary: 'Primitive guards: string, number, boolean, nullish, etc.',
     seoTitle: 'Primitive Type Guards for TypeScript | is-kit',
     seoDescription:
-      'Use isString, isNumber, isBoolean, isInteger, isNaN, isNil, and other zero-dependency primitive TypeScript guards.'
+      'Use isString, isNumber, isBoolean, isNaN, isNil, and other zero-dependency primitive TypeScript guards.'
   },
   {
     id: 'object',

@@ -918,7 +918,7 @@ const isSubmitEvent = byType('submit');
 
 The library is organized around a few small building blocks:
 
-- **Primitives**: `isString`, `isNumber`, `isBoolean`, `isInteger`, ...
+- **Primitives**: `isString`, `isNumber`, `isBoolean`, `isNaN`, ...
 - **Composition**: `define`, `and`, `andAll`, `or`, `not`, `oneOf`
 - **Object shapes**: `struct`, `typedStruct`, `discriminatedUnion`, `optionalKey`, `hasKey`, `hasKeys`, `narrowKeyTo`, `refineKey`, `refineDefinedKey`, `refineIndex`
 - **Collections**: `arrayOf`, `nonEmptyArrayOf`, `tupleOf`, `setOf`, `mapOf`, `recordOf`

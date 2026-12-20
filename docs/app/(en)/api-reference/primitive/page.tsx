@@ -60,6 +60,37 @@ isZero(-0); // true
 isNaN(NaN); // true
 isInfiniteNumber(Infinity); // true`;
 
+const checkRecipeSample = `import { and, constraint, isNumberPrimitive, safeParse } from 'is-kit';
+
+const positive = and(
+  isNumberPrimitive,
+  constraint((n: number) => Number.isFinite(n) && n > 0)
+);
+const negative = and(
+  isNumberPrimitive,
+  constraint((n: number) => Number.isFinite(n) && n < 0)
+);
+const zero = and(isNumberPrimitive, constraint((n: number) => n === 0));
+const integer = and(
+  isNumberPrimitive,
+  constraint((n: number) => Number.isInteger(n))
+);
+const safeInteger = and(
+  isNumberPrimitive,
+  constraint((n: number) => Number.isSafeInteger(n))
+);
+const infinite = and(
+  isNumberPrimitive,
+  constraint((n: number) => n === Infinity || n === -Infinity)
+);
+const finite = constraint((n: number) => Number.isFinite(n));
+
+function describe(input: number | string) {
+  if (!positive(input)) return input; // number | string
+  const result = safeParse(positive, input);
+  return result.valid ? result.value.toFixed() : input; // value: number
+}`;
+
 export default function PrimitivePage() {
   return (
     <ApiReferenceLayout currentHref={API_REFERENCE_PATHS.primitive}>
@@ -72,13 +103,13 @@ export default function PrimitivePage() {
             null), <code className='mx-1'>isNil</code> for a focused{' '}
             <code>null | undefined</code> check, and{' '}
             <code className='mx-1'>isNotNil</code> for its generic inverse.
-            Numeric helpers are available:{' '}
+            Numeric helpers are available: <code className='mx-1'>isNaN</code>{' '}
+            and the deprecated <code className='mx-1'>isFiniteNumber</code>,
             <code className='mx-1'>isInteger</code>,
             <code className='mx-1'>isSafeInteger</code>,
             <code className='mx-1'>isPositive</code>,
             <code className='mx-1'>isNegative</code>,
-            <code className='mx-1'>isZero</code>,
-            <code className='mx-1'>isNaN</code>,
+            <code className='mx-1'>isZero</code>, and
             <code className='mx-1'>isInfiniteNumber</code>.
           </Paragraph>
           <Paragraph>
@@ -98,6 +129,22 @@ export default function PrimitivePage() {
           </Paragraph>
         </Stack>
         <CodeBlock code={sample} language='ts' />
+        <Stack gap='xs'>
+          <Heading variant='h2'>Deprecated numeric helpers</Heading>
+          <Paragraph>
+            <code>isFiniteNumber</code>, <code>isInteger</code>,{' '}
+            <code>isSafeInteger</code>, <code>isPositive</code>,{' '}
+            <code>isNegative</code>, <code>isZero</code>, and{' '}
+            <code>isInfiniteNumber</code> are deprecated. They reject some
+            numbers at runtime, but their type predicate removes{' '}
+            <code>number</code> from the false branch. Replace each one with the
+            matching <code>constraint</code> Check below. A Check keeps the
+            input type in both branches. Read the successful <code>number</code>{' '}
+            value from <code>safeParse</code>. The runtime rule of each Check
+            matches the helper it replaces.
+          </Paragraph>
+        </Stack>
+        <CodeBlock code={checkRecipeSample} language='ts' />
       </Stack>
     </ApiReferenceLayout>
   );
