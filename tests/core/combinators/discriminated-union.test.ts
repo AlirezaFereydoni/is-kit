@@ -355,6 +355,30 @@ describe('discriminatedUnion', () => {
     });
   });
 
+  it('rejects a cross-realm fallback payload that inherits a custom field', () => {
+    const crossRealmPayload = runInNewContext(
+      'Object.prototype.message = "unsupported"; ({})'
+    );
+    const classifyEvent = discriminatedUnionWithFallback<Event>()(
+      'kind',
+      ['click', 'scroll'],
+      {
+        click: typedStruct<ClickEvent>()({
+          kind: (value): value is 'click' => value === 'click',
+          x: isNumber,
+          y: isNumber
+        }),
+        scroll: typedStruct<ScrollEvent>()({
+          kind: (value): value is 'scroll' => value === 'scroll',
+          delta: isNumber
+        })
+      },
+      { tag: 'unknown', create: () => crossRealmPayload }
+    );
+
+    expect(classifyEvent({ kind: 'hover' })).toEqual({ valid: false });
+  });
+
   it('rejects non-plain fallback payloads', () => {
     const nonPlainPayloads = [
       new Date(),

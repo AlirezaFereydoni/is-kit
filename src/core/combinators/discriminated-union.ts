@@ -281,6 +281,11 @@ const isFallbackDataDescriptor = (
   'value' in descriptor &&
   !isFunction(descriptor.value);
 
+const hasOnlyNativePrototypeKeys = (prototype: object): boolean =>
+  Reflect.ownKeys(prototype).every((key) =>
+    Object.hasOwn(Object.prototype, key)
+  );
+
 // WHY: Fallback variants copy only own data-property descriptors. A custom
 // prototype, accessor, or method can provide fields represented by the payload
 // type but omitted or changed on the decoded value, so reject all three forms.
@@ -288,6 +293,10 @@ const isFallbackPayload = (
   value: unknown
 ): value is Record<PropertyKey, unknown> => {
   if (!isPlainObject(value)) return false;
+
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== null && !hasOnlyNativePrototypeKeys(prototype))
+    return false;
 
   for (const key of Reflect.ownKeys(value)) {
     const descriptor = Object.getOwnPropertyDescriptor(value, key);
